@@ -1,0 +1,47 @@
+{% extends "PlantillaGeneral.html" %}
+
+{% block contenido %}
+
+<div class="container mt-5">
+
+    <h2>Listado de Técnicos</h2>
+
+    <a href="/tecnicos/crear/" class="btn btn-primary mb-3">
+        Nuevo Técnico
+    </a>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Nombres</th>
+                <th>Apellidos</th>
+                <th>Cédula</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+                <th>Tecnología</th>
+                <th>Nivel</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for t in tecnicos %}
+            <tr>
+                <td>{{ t.nombres }}</td>
+                <td>{{ t.apellidos }}</td>
+                <td>{{ t.cedula }}</td>
+                <td>{{ t.telefono }}</td>
+                <td>{{ t.correo }}</td>
+                <td>{{ t.tecnologia.nombre }}</td>
+                <td>{{ t.nivel }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">No existen técnicos registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}
