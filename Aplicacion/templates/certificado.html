@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Certificado</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background: #f2f2f2;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .certificado{
+            background: white;
+            width: 70%;
+            margin: auto;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px #ccc;
+        }
+
+        #qrcode{
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="certificado">
+
+    <h1>CERTIFICADO</h1>
+
+    <p><b>Nombre:</b> {{ tecnico.nombres }} {{ tecnico.apellidos }}</p>
+
+    <p><b>Curso:</b> {{ curso.nombre }}</p>
+
+    <p><b>ID Técnico:</b> {{ tecnico.id }}</p>
+
+    <!-- QR -->
+    <center><div id="qrcode">Cargando QR...</div></center>
+
+</div>
+
+<!-- CARGAR LIBRERÍA -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    // Espera total del navegador
+    setTimeout(function () {
+
+        let texto =
+            "ID: {{ tecnico.id }} | " +
+            "NOMBRE: {{ tecnico.nombres }} {{ tecnico.apellidos }} | " +
+            "CURSO: {{ curso.nombre }}";
+
+        document.getElementById("qrcode").innerHTML = "";
+
+        new QRCode(document.getElementById("qrcode"), {
+            text: texto,
+            width: 150,
+            height: 150
+        });
+
+    }, 500);
+</script>
+
+</body>
+</html>

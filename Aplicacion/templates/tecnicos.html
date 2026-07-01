@@ -6,20 +6,24 @@
 
     <h2>Listado de Técnicos</h2>
 
-    <a href="/tecnicos/crear/" class="btn btn-primary mb-3">
+    <a href="/crearTecnico/" class="btn btn-primary mb-3">
         Nuevo Técnico
     </a>
-
+    <a href="/crearTecnico/" class="btn btn-primary mb-">
+        IMPRIMIR REPORTE
+    </a>
     <table class="table table-bordered">
         <thead>
             <tr>
                 <th>Nombres</th>
                 <th>Apellidos</th>
+                <th>Fotografia</th>
                 <th>Cédula</th>
                 <th>Teléfono</th>
                 <th>Correo</th>
                 <th>Tecnología</th>
                 <th>Nivel</th>
+                <th>Acciones</th>
             </tr>
         </thead>
 
@@ -28,11 +32,22 @@
             <tr>
                 <td>{{ t.nombres }}</td>
                 <td>{{ t.apellidos }}</td>
+                <td><img src="{{ t.foto.url }}" width="100"></td>
                 <td>{{ t.cedula }}</td>
                 <td>{{ t.telefono }}</td>
                 <td>{{ t.correo }}</td>
                 <td>{{ t.tecnologia.nombre }}</td>
                 <td>{{ t.nivel }}</td>
+                <td>
+                    <td>
+                    <a href="/editarTecnico/{{ t.id }}" class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+                    <a href="/eliminarTecnico/{{ t.id }}" class="btn btn-danger btn-sm" onclick="return confirm('¿Seguro que desea eliminar?');">
+                        Eliminar
+                    </a>
+                </td>
+                </td>
             </tr>
             {% empty %}
             <tr>
@@ -40,8 +55,10 @@
             </tr>
             {% endfor %}
         </tbody>
-    </table>
+        
 
+    </table>
+    <br><br><br>
 </div>
 
 {% endblock %}

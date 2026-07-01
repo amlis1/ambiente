@@ -1,5 +1,14 @@
 {% extends "PlantillaGeneral.html" %}
+{% load static %}
+{% load static %}
 
+<link rel="stylesheet" href="{% static 'fileinput/css/fileinput.min.css' %}">
+
+<script src="{% static 'js/jquery.min.js' %}"></script>
+
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+<script src="{% static 'fileinput/js/fileinput.min.js' %}"></script>
 {% block contenido %}
 
 <div class="container mt-5">
@@ -11,42 +20,70 @@
 
         <div class="mb-3">
             <label>Nombres</label>
-            <input type="text" name="nombres" class="form-control">
+            <input type="text" name="nombres" class="form-control" required>
         </div>
 
         <div class="mb-3">
             <label>Apellidos</label>
-            <input type="text" name="apellidos" class="form-control">
+            <input type="text" name="apellidos" class="form-control" required>
         </div>
 
         <div class="mb-3">
             <label>Cédula</label>
-            <input type="text" name="cedula" class="form-control">
+            <input 
+                type="text" 
+                name="cedula" 
+                class="form-control"
+                required
+                maxlength="10"
+                minlength="10"
+                pattern="[0-9]{10}"
+                title="Ingrese exactamente 10 números">
         </div>
 
         <div class="mb-3">
             <label>Teléfono</label>
-            <input type="text" name="telefono" class="form-control">
+            <input 
+                type="text" 
+                name="telefono" 
+                class="form-control"
+                required
+                maxlength="10"
+                minlength="10"
+                pattern="[0-9]{10}"
+                title="Ingrese exactamente 10 números">
         </div>
 
         <div class="mb-3">
             <label>Correo</label>
-            <input type="email" name="correo" class="form-control">
+            <input 
+                type="email" 
+                name="correo" 
+                class="form-control"
+                required>
         </div>
 
         <div class="mb-3">
             <label>Dirección</label>
-            <textarea name="direccion" class="form-control"></textarea>
+            <textarea 
+                name="direccion" 
+                class="form-control"
+                required></textarea>
         </div>
 
         <div class="mb-3">
             <label>Fecha de nacimiento</label>
-            <input type="date" name="fecha_nacimiento" class="form-control">
+            <input 
+                type="date" 
+                name="fecha_nacimiento" 
+                class="form-control"
+                required>
         </div>
 
         <div class="mb-3">
             <label>Nivel</label>
-            <select name="nivel" class="form-control">
+            <select name="nivel" class="form-control" required>
+                <option value="">Seleccione</option>
                 <option value="Junior">Junior</option>
                 <option value="Semi Senior">Semi Senior</option>
                 <option value="Senior">Senior</option>
@@ -55,7 +92,8 @@
 
         <div class="mb-3">
             <label>Tecnología</label>
-            <select name="tecnologia" class="form-control">
+            <select name="tecnologia" class="form-control" required>
+                <option value="">Seleccione</option>
                 {% for tecnologia in tecnologias %}
                     <option value="{{ tecnologia.id }}">
                         {{ tecnologia.nombre }}
@@ -66,7 +104,14 @@
 
         <div class="mb-3">
             <label>Fotografía</label>
-            <input type="file" name="foto" class="form-control">
+
+            <input 
+                id="foto"
+                name="foto"
+                type="file"
+                class="file"
+                accept="image/*"
+                required>
         </div>
 
         <button type="submit" class="btn btn-success">
@@ -81,4 +126,19 @@
 
 </div>
 
+<script>
+$("#foto").fileinput({
+
+    allowedFileExtensions: ["jpg", "png", "jpeg"],
+
+    showUpload: false,
+
+    showRemove: true,
+
+    maxFileCount: 1,
+
+    browseLabel: "Seleccionar Imagen"
+
+});
+</script>
 {% endblock %}

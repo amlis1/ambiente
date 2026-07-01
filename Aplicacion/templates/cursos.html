@@ -1,0 +1,80 @@
+{% extends "PlantillaGeneral.html" %}
+
+{% block contenido %}
+
+<div class="container mt-5">
+
+    <h2>Listado de Cursos</h2>
+
+    <a href="/crearCurso/" class="btn btn-primary mb-3">
+        Nuevo Curso
+    </a>
+
+    <table class="table table-bordered">
+
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Fecha Inicio</th>
+                <th>Fecha Fin</th>
+                <th>Duración (Horas)</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for c in cursos %}
+            <tr>
+
+                <td>{{ c.nombre }}</td>
+
+                <td>{{ c.descripcion }}</td>
+
+                <td>{{ c.fecha_inicio }}</td>
+
+                <td>{{ c.fecha_fin }}</td>
+
+                <td>{{ c.duracion_horas }}</td>
+
+                <td>
+                    {% if c.activo %}
+                        Sí
+                    {% else %}
+                        No
+                    {% endif %}
+                </td>
+
+                <td>
+                    <a href="/editarCurso/{{ c.id }}" class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+
+                    <a href="/eliminarCurso/{{ c.id }}" class="btn btn-danger btn-sm" onclick="return confirm('¿Seguro que desea eliminar este curso?');" >
+                        Eliminar
+                    </a>
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="7">
+                    No existen cursos registrados.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <br><br><br>
+
+</div>
+
+{% endblock %}

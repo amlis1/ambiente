@@ -1,0 +1,50 @@
+{% extends "PlantillaGeneral.html" %}
+
+{% block contenido %}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Inscripción de Técnicos a Cursos</h2>
+
+    <form method="post" action="/crearInscripcion/">
+        {% csrf_token %}
+
+        <!-- TECNICO -->
+        <div class="mb-3">
+            <label>Técnico</label>
+
+            <select name="tecnico" class="form-control" required>
+                <option value="">Seleccione técnico</option>
+
+                {% for t in tecnicos %}
+                    <option value="{{ t.id }}">
+                        {{ t.nombres }} {{ t.apellidos }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- CURSO -->
+        <div class="mb-3">
+            <label>Curso</label>
+
+            <select name="curso" class="form-control" required>
+                <option value="">Seleccione curso</option>
+
+                {% for c in cursos %}
+                    <option value="{{ c.id }}">
+                        {{ c.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Inscribir
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

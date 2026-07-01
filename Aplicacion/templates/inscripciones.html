@@ -1,0 +1,97 @@
+{% extends "PlantillaGeneral.html" %}
+
+{% block contenido %}
+
+<div class="container mt-5">
+
+    <h2>Listado de Inscripciones</h2>
+
+    <a href="/crearInscripcion/" class="btn btn-primary mb-3">
+        Nueva Inscripción
+    </a>
+
+    <table class="table table-bordered">
+
+        <thead>
+            <tr>
+                <th>Técnico</th>
+                <th>Curso(s)</th>
+                <th>Descargar Certificado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for t in tecnicos %}
+
+            <tr>
+
+                <td>
+                    {{ t.nombres }} {{ t.apellidos }}
+                </td>
+
+                <td>
+                    {% for c in t.cursos.all %}
+                        <span class="badge bg-success">
+                            {{ c.nombre }}
+                        </span>
+                        <br>
+                    {% empty %}
+                        <span class="text-danger">Sin cursos</span>
+                    {% endfor %}
+                </td>
+
+                <td>
+                    {% for c in t.cursos.all %}
+                        <a href="/certificado/{{ t.id }}/{{ c.id }}/"
+                           class="btn btn-sm btn-success mb-1"
+                           target="_blank">
+                            Descargar
+                        </a>
+                        <br>
+                    {% empty %}
+                        <span class="text-muted">Sin certificados</span>
+                    {% endfor %}
+                </td>
+
+                <td>
+
+                    {% for c in t.cursos.all %}
+
+                        <a href="/editarInscripcion/{{ t.id }}/{{ c.id }}/"
+                        class="btn btn-warning btn-sm">
+                            Editar
+                        </a>
+
+                        <a href="/eliminarInscripcion/{{ t.id }}/{{ c.id }}/"
+                           class="btn btn-danger btn-sm mb-1"
+                           onclick="return confirm('¿Eliminar inscripción?');">
+                            Eliminar
+                        </a>
+
+                        <br>
+
+                    {% endfor %}
+
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="4">
+                    No existen inscripciones registradas.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

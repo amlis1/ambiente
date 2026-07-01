@@ -1,0 +1,60 @@
+{% extends "PlantillaGeneral.html" %}
+
+{% block contenido %}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Editar Inscripción</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- TECNICO -->
+        <div class="mb-3">
+            <label>Técnico</label>
+
+            <select name="tecnico" class="form-control" required>
+
+                {% for t in tecnicos %}
+
+                    <option value="{{ t.id }}"
+                        {% if inscripcion.tecnico.id == t.id %}selected{% endif %}>
+                        {{ t.nombres }} {{ t.apellidos }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <!-- CURSO -->
+        <div class="mb-3">
+            <label>Curso</label>
+
+            <select name="curso" class="form-control" required>
+
+                {% for c in cursos %}
+
+                    <option value="{{ c.id }}"
+                        {% if inscripcion.curso.id == c.id %}selected{% endif %}>
+                        {{ c.nombre }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Actualizar Inscripción
+        </button>
+
+        <a href="/inscripciones/" class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

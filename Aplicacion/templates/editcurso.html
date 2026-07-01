@@ -1,0 +1,91 @@
+{% extends "PlantillaGeneral.html" %}
+
+{% block contenido %}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Editar Curso</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label>Nombre del curso</label>
+            <input 
+                type="text"
+                name="nombre"
+                class="form-control"
+                value="{{ curso.nombre }}"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Descripción</label>
+            <textarea
+                name="descripcion"
+                class="form-control"
+                required>{{ curso.descripcion }}</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha de inicio</label>
+            <input
+                type="date"
+                name="fecha_inicio"
+                class="form-control"
+                value="{{ curso.fecha_inicio|date:'Y-m-d' }}"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Fecha de fin</label>
+            <input
+                type="date"
+                name="fecha_fin"
+                class="form-control"
+                value="{{ curso.fecha_fin|date:'Y-m-d' }}"
+                required>
+        </div>
+
+        <div class="mb-3">
+            <label>Duración en horas</label>
+            <input
+                type="number"
+                name="duracion_horas"
+                class="form-control"
+                value="{{ curso.duracion_horas }}"
+                required
+                min="1">
+        </div>
+
+        <div class="mb-3">
+            <label>Estado</label>
+
+            <select name="activo" class="form-control" required>
+
+                <option value="True"
+                    {% if curso.activo %}selected{% endif %}>
+                    Activo
+                </option>
+
+                <option value="False"
+                    {% if not curso.activo %}selected{% endif %}>
+                    Inactivo
+                </option>
+
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Actualizar Curso
+        </button>
+
+        <a href="/cursos/" class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
