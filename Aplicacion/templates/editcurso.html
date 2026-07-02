@@ -2,90 +2,283 @@
 
 {% block contenido %}
 
-<div class="container mt-5">
+<section class="section-padding" style="background:#f8f9fa; min-height:100vh;">
 
-    <h2 class="mb-4">Editar Curso</h2>
+    <div class="container">
 
-    <form method="post">
-        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
 
-        <div class="mb-3">
-            <label>Nombre del curso</label>
-            <input 
-                type="text"
-                name="nombre"
-                class="form-control"
-                value="{{ curso.nombre }}"
-                required>
+                <div style="background:white; padding:35px; border-radius:10px;">
+
+                    <h2 style="font-weight:700;">
+                        Editar Curso
+                    </h2>
+
+                    <p>
+                        Modifique la información del curso.
+                    </p>
+
+                    <hr>
+
+
+                    <!-- FORMULARIO -->
+                    <form method="POST" id="formCurso">
+
+                        {% csrf_token %}
+
+                        <!-- NOMBRE DEL CURSO -->
+                        <div class="form-group mb-3">
+                            <label>Nombre del Curso</label>
+                            <input 
+                                type="text"
+                                name="nombre"
+                                id="nombre"
+                                class="form-control"
+                                value="{{ curso.nombre }}"
+                                placeholder="Ej: Programación Web con Django">
+                            <span class="error" id="error_nombre"></span>
+                        </div>
+
+
+                        <!-- DESCRIPCIÓN -->
+                        <div class="form-group mb-3">
+                            <label>Descripción</label>
+                            <textarea
+                                name="descripcion"
+                                id="descripcion"
+                                class="form-control"
+                                rows="4"
+                                placeholder="Describa el contenido del curso">{{ curso.descripcion }}</textarea>
+                            <span class="error" id="error_descripcion"></span>
+                        </div>
+
+
+                        <!-- FECHA DE INICIO -->
+                        <div class="form-group mb-3">
+                            <label>Fecha de Inicio</label>
+                            <input
+                                type="date"
+                                name="fecha_inicio"
+                                id="fecha_inicio"
+                                class="form-control"
+                                value="{{ curso.fecha_inicio|date:'Y-m-d' }}">
+                            <span class="error" id="error_fecha_inicio"></span>
+                        </div>
+
+
+                        <!-- FECHA DE FIN -->
+                        <div class="form-group mb-3">
+                            <label>Fecha de Fin</label>
+                            <input
+                                type="date"
+                                name="fecha_fin"
+                                id="fecha_fin"
+                                class="form-control"
+                                value="{{ curso.fecha_fin|date:'Y-m-d' }}">
+                            <span class="error" id="error_fecha_fin"></span>
+                        </div>
+
+
+                        <!-- DURACIÓN EN HORAS -->
+                        <div class="form-group mb-3">
+                            <label>Duración en Horas</label>
+                            <input
+                                type="number"
+                                name="duracion_horas"
+                                id="duracion_horas"
+                                class="form-control"
+                                value="{{ curso.duracion_horas }}"
+                                min="1"
+                                placeholder="Ej: 40">
+                            <span class="error" id="error_duracion_horas"></span>
+                        </div>
+
+
+                        <!-- ESTADO -->
+                        <div class="form-group mb-4">
+                            <label>Estado</label>
+                            <select name="activo" id="activo" class="form-control">
+                                <option value="">Seleccione...</option>
+                                <option value="True" {% if curso.activo %}selected{% endif %}>Activo</option>
+                                <option value="False" {% if not curso.activo %}selected{% endif %}>Inactivo</option>
+                            </select>
+                            <span class="error" id="error_activo"></span>
+                        </div>
+
+
+                        <!-- BOTONES -->
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-save"></i> Actualizar Curso
+                        </button>
+
+                        <a href="/cursos/" class="btn btn-secondary">
+                            Cancelar
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label>Descripción</label>
-            <textarea
-                name="descripcion"
-                class="form-control"
-                required>{{ curso.descripcion }}</textarea>
-        </div>
+    </div>
 
-        <div class="mb-3">
-            <label>Fecha de inicio</label>
-            <input
-                type="date"
-                name="fecha_inicio"
-                class="form-control"
-                value="{{ curso.fecha_inicio|date:'Y-m-d' }}"
-                required>
-        </div>
+</section>
 
-        <div class="mb-3">
-            <label>Fecha de fin</label>
-            <input
-                type="date"
-                name="fecha_fin"
-                class="form-control"
-                value="{{ curso.fecha_fin|date:'Y-m-d' }}"
-                required>
-        </div>
 
-        <div class="mb-3">
-            <label>Duración en horas</label>
-            <input
-                type="number"
-                name="duracion_horas"
-                class="form-control"
-                value="{{ curso.duracion_horas }}"
-                required
-                min="1">
-        </div>
+<style>
+    .error { 
+        color: red; 
+        font-size: 14px; 
+        display: block; 
+        margin-top: 5px; 
+    }
+    .input-error { 
+        border: 2px solid red !important; 
+    }
+    .input-success { 
+        border: 2px solid #28a745 !important; 
+    }
+</style>
 
-        <div class="mb-3">
-            <label>Estado</label>
 
-            <select name="activo" class="form-control" required>
+<script>
 
-                <option value="True"
-                    {% if curso.activo %}selected{% endif %}>
-                    Activo
-                </option>
+// ============ VALIDACIÓN ============
+document.getElementById("formCurso").addEventListener("submit", function(e) {
+    
+    let valido = true;
 
-                <option value="False"
-                    {% if not curso.activo %}selected{% endif %}>
-                    Inactivo
-                </option>
+    // Limpiar errores anteriores
+    document.querySelectorAll(".error").forEach(el => el.textContent = "");
+    document.querySelectorAll("input, select, textarea").forEach(el => {
+        el.classList.remove("input-error", "input-success");
+    });
 
-            </select>
-        </div>
 
-        <button type="submit" class="btn btn-primary">
-            Actualizar Curso
-        </button>
+    // NOMBRE
+    let nombre = document.getElementById("nombre");
+    if (nombre.value.trim() === "") {
+        document.getElementById("error_nombre").textContent = "Ingrese el nombre del curso";
+        nombre.classList.add("input-error");
+        valido = false;
+    } else if (nombre.value.trim().length < 5) {
+        document.getElementById("error_nombre").textContent = "El nombre debe tener al menos 5 caracteres";
+        nombre.classList.add("input-error");
+        valido = false;
+    } else {
+        nombre.classList.add("input-success");
+    }
 
-        <a href="/cursos/" class="btn btn-secondary">
-            Cancelar
-        </a>
 
-    </form>
+    // DESCRIPCIÓN
+    let descripcion = document.getElementById("descripcion");
+    if (descripcion.value.trim() === "") {
+        document.getElementById("error_descripcion").textContent = "Ingrese la descripción del curso";
+        descripcion.classList.add("input-error");
+        valido = false;
+    } else if (descripcion.value.trim().length < 20) {
+        document.getElementById("error_descripcion").textContent = "La descripción debe tener al menos 20 caracteres";
+        descripcion.classList.add("input-error");
+        valido = false;
+    } else {
+        descripcion.classList.add("input-success");
+    }
 
-</div>
+
+    // FECHA DE INICIO
+    let fechaInicio = document.getElementById("fecha_inicio");
+    if (fechaInicio.value === "") {
+        document.getElementById("error_fecha_inicio").textContent = "Seleccione la fecha de inicio";
+        fechaInicio.classList.add("input-error");
+        valido = false;
+    } else {
+        fechaInicio.classList.add("input-success");
+    }
+
+
+    // FECHA DE FIN
+    let fechaFin = document.getElementById("fecha_fin");
+    if (fechaFin.value === "") {
+        document.getElementById("error_fecha_fin").textContent = "Seleccione la fecha de fin";
+        fechaFin.classList.add("input-error");
+        valido = false;
+    } else if (fechaInicio.value !== "") {
+        let fechaInicioDate = new Date(fechaInicio.value + "T00:00:00");
+        let fechaFinDate = new Date(fechaFin.value + "T00:00:00");
+        
+        if (fechaFinDate <= fechaInicioDate) {
+            document.getElementById("error_fecha_fin").textContent = "La fecha de fin debe ser posterior a la fecha de inicio";
+            fechaFin.classList.add("input-error");
+            valido = false;
+        } else {
+            fechaFin.classList.add("input-success");
+        }
+    } else {
+        fechaFin.classList.add("input-success");
+    }
+
+
+    // DURACIÓN EN HORAS
+    let duracion = document.getElementById("duracion_horas");
+    if (duracion.value.trim() === "") {
+        document.getElementById("error_duracion_horas").textContent = "Ingrese la duración en horas";
+        duracion.classList.add("input-error");
+        valido = false;
+    } else if (parseInt(duracion.value) < 1) {
+        document.getElementById("error_duracion_horas").textContent = "La duración debe ser al menos 1 hora";
+        duracion.classList.add("input-error");
+        valido = false;
+    } else if (parseInt(duracion.value) > 500) {
+        document.getElementById("error_duracion_horas").textContent = "La duración no puede superar las 500 horas";
+        duracion.classList.add("input-error");
+        valido = false;
+    } else {
+        duracion.classList.add("input-success");
+    }
+
+
+    // ESTADO
+    let activo = document.getElementById("activo");
+    if (activo.value === "") {
+        document.getElementById("error_activo").textContent = "Seleccione el estado del curso";
+        activo.classList.add("input-error");
+        valido = false;
+    } else {
+        activo.classList.add("input-success");
+    }
+
+
+    // Si hay errores, no enviar
+    if (!valido) {
+        e.preventDefault();
+        
+        // Hacer scroll al primer error
+        let primerError = document.querySelector(".input-error");
+        if (primerError) {
+            primerError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }
+
+});
+
+</script>
+
+
+{% if messages %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+{% for message in messages %}
+    Swal.fire({ 
+        icon: 'success', 
+        title: 'Éxito', 
+        text: "{{ message }}" 
+    });
+{% endfor %}
+</script>
+{% endif %}
+
 
 {% endblock %}

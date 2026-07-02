@@ -2,7 +2,7 @@ from django.shortcuts import redirect, render
 from .models import Tecnico, Tecnologia, Curso
 from django.shortcuts import render, get_object_or_404
 from .models import Tecnico, Curso
-
+from django.contrib import messages
 
 def certificado(request, tecnico_id, curso_id):
 
@@ -38,29 +38,92 @@ def crearTecnico(request):
 
     if request.method == "POST":
 
-        TecnologiaSeleccionada = Tecnologia.objects.get(
-            id=request.POST["tecnologia"]
+        nombres = request.POST.get("nombres", "").strip()
+        apellidos = request.POST.get("apellidos", "").strip()
+        cedula = request.POST.get("cedula", "").strip()
+        telefono = request.POST.get("telefono", "").strip()
+        correo = request.POST.get("correo", "").strip()
+        direccion = request.POST.get("direccion", "").strip()
+        fecha_nacimiento = request.POST.get("fecha_nacimiento", "").strip()
+        nivel = request.POST.get("nivel", "").strip()
+        tecnologia = request.POST.get("tecnologia", "").strip()
+        foto = request.FILES.get("foto")
+
+        # Validar campos obligatorios
+        if (
+            not nombres or
+            not apellidos or
+            not cedula or
+            not telefono or
+            not correo or
+            not direccion or
+            not fecha_nacimiento or
+            not nivel or
+            not tecnologia or
+            not foto
+        ):
+            messages.error(request, "Todos los campos son obligatorios.")
+            return render(request, "creardt.html", {
+                "tecnologias": tecnologias
+            })
+
+        # Verificar que exista la tecnología
+        try:
+            tecnologiaSeleccionada = Tecnologia.objects.get(id=tecnologia)
+        except Tecnologia.DoesNotExist:
+            messages.error(request, "La tecnología seleccionada no existe.")
+            return render(request, "creardt.html", {
+                "tecnologias": tecnologias
+            })
+
+        # Validar cédula repetida
+        if Tecnico.objects.filter(cedula=cedula).exists():
+            messages.error(request, "La cédula ya se encuentra registrada.")
+            return render(request, "creardt.html", {
+                "tecnologias": tecnologias
+            })
+
+        # Validar correo repetido
+        if Tecnico.objects.filter(correo=correo).exists():
+            messages.error(request, "El correo ya se encuentra registrado.")
+            return render(request, "creardt.html", {
+                "tecnologias": tecnologias
+            })
+
+        # Guardar técnico
+        Tecnico.objects.create(
+            nombres=nombres,
+            apellidos=apellidos,
+            cedula=cedula,
+            telefono=telefono,
+            correo=correo,
+            direccion=direccion,
+            fecha_nacimiento=fecha_nacimiento,
+            nivel=nivel,
+            tecnologia=tecnologiaSeleccionada,
+            foto=foto
         )
 
-        Tecnico.objects.create(
-            nombres=request.POST["nombres"],
-            apellidos=request.POST["apellidos"],
-            cedula=request.POST["cedula"],
-            telefono=request.POST["telefono"],
-            correo=request.POST["correo"],
-            direccion=request.POST["direccion"],
-            fecha_nacimiento=request.POST["fecha_nacimiento"],
-            nivel=request.POST["nivel"],
-            tecnologia=TecnologiaSeleccionada,
-            activo=True,
-            foto=request.FILES.get("foto")
-        )
+        messages.success(request, "Técnico registrado correctamente.")
 
         return redirect("/tecnicos/")
 
     return render(request, "creardt.html", {
         "tecnologias": tecnologias
     })
+
+
+def eliminarTecnico(request, id):
+
+    tecnico = get_object_or_404(Tecnico, id=id)
+
+    try:
+        tecnico.delete()
+        messages.success(request, "El técnico fue eliminado correctamente.")
+    except Exception:
+        messages.error(request, "No se pudo eliminar el técnico.")
+
+    return redirect("/tecnicos/")
 
 def tecnicos(request):
 
@@ -104,7 +167,8 @@ def crearCurso(request):
 
 def inscripciones(request):
 
-    tecnicos = Tecnico.objects.all()
+    tecnicos = Tecnico.objects.filter(cursos__isnull=False).distinct()
+
     cursos = Curso.objects.all()
 
     return render(request, "inscripciones.html", {
@@ -217,3 +281,12 @@ def editarInscripcion(request, tecnico_id, curso_id):
             "curso": get_object_or_404(Curso, id=curso_id)
         }
     })
+
+def eliminarInscripcion(request, tecnico_id, curso_id):
+
+    tecnico = get_object_or_404(Tecnico, id=tecnico_id)
+    curso = get_object_or_404(Curso, id=curso_id)
+
+    tecnico.cursos.remove(curso)
+
+    return redirect("/inscripciones/")

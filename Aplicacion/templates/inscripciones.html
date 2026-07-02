@@ -1,5 +1,5 @@
 {% extends "PlantillaGeneral.html" %}
-
+{% load static %}
 {% block contenido %}
 
 <div class="container mt-5">
@@ -33,9 +33,7 @@
 
                 <td>
                     {% for c in t.cursos.all %}
-                        <span class="badge bg-success">
                             {{ c.nombre }}
-                        </span>
                         <br>
                     {% empty %}
                         <span class="text-danger">Sin cursos</span>
@@ -56,24 +54,30 @@
                 </td>
 
                 <td>
-
                     {% for c in t.cursos.all %}
 
-                        <a href="/editarInscripcion/{{ t.id }}/{{ c.id }}/"
-                        class="btn btn-warning btn-sm">
-                            Editar
-                        </a>
+                    <a href="/editarInscripcion/{{ t.id }}/{{ c.id }}/"
+                    class="btn btn-secondary btn-sm me-1"
+                    style="padding:10px 25px;">
+                        <img src="{% static 'bootstrap/bootstrap-icons-1.13.1/pen.svg' %}"
+                            width="14"
+                            height="14"
+                            alt="Editar">
+                    </a>
 
-                        <a href="/eliminarInscripcion/{{ t.id }}/{{ c.id }}/"
-                           class="btn btn-danger btn-sm mb-1"
-                           onclick="return confirm('¿Eliminar inscripción?');">
-                            Eliminar
-                        </a>
+                    <a href="/eliminarInscripcion/{{ t.id }}/{{ c.id }}/"
+                    class="btn btn-secondary btn-sm"
+                    style="padding:10px 25px;"
+                    onclick="return confirm('¿Eliminar inscripción?');">
+                        <img src="{% static 'bootstrap/bootstrap-icons-1.13.1/trash.svg' %}"
+                            width="14"
+                            height="14"
+                            alt="Eliminar">
+                    </a>
 
-                        <br>
+                    <br><br>
 
                     {% endfor %}
-
                 </td>
 
             </tr>

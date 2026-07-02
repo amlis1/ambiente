@@ -2,6 +2,8 @@
 
 {% block contenido %}
 
+{% load static %}
+
 <div class="container mt-5">
 
     <h2>Listado de Técnicos</h2>
@@ -9,21 +11,21 @@
     <a href="/crearTecnico/" class="btn btn-primary mb-3">
         Nuevo Técnico
     </a>
-    <a href="/crearTecnico/" class="btn btn-primary mb-">
-        IMPRIMIR REPORTE
-    </a>
-    <table class="table table-bordered">
+
+    <table class="table table-bordered" id="tablaTecnicos">
         <thead>
             <tr>
-                <th>Nombres</th>
-                <th>Apellidos</th>
-                <th>Fotografia</th>
-                <th>Cédula</th>
-                <th>Teléfono</th>
-                <th>Correo</th>
-                <th>Tecnología</th>
-                <th>Nivel</th>
-                <th>Acciones</th>
+                <center>
+                    <th>Nombres</th>
+                    <th>Apellidos</th>
+                    <th>Fotografia</th>
+                    <th>Cédula</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Tecnología</th>
+                    <th>Nivel</th>
+                    <th>Acciones</th>
+                </center>
             </tr>
         </thead>
 
@@ -40,13 +42,22 @@
                 <td>{{ t.nivel }}</td>
                 <td>
                     <td>
-                    <a href="/editarTecnico/{{ t.id }}" class="btn btn-warning btn-sm">
-                        Editar
-                    </a>
-                    <a href="/eliminarTecnico/{{ t.id }}" class="btn btn-danger btn-sm" onclick="return confirm('¿Seguro que desea eliminar?');">
-                        Eliminar
-                    </a>
-                </td>
+                        <a href="/editarTecnico/{{ t.id }}" class="btn btn-secondary btn-sm">
+                            <img src="{% static 'bootstrap/bootstrap-icons-1.13.1/pen.svg' %}" 
+                                width="18"
+                                height="18"
+                                alt="Editar">
+                        </a>
+
+                        <a href="/eliminarTecnico/{{ t.id }}"
+                        class="btn btn-secondary btn-sm"
+                        onclick="return confirm('¿Seguro que desea eliminar?');">
+                            <img src="{% static 'bootstrap/bootstrap-icons-1.13.1/trash.svg' %}"
+                                width="18"
+                                height="18"
+                                alt="Eliminar">
+                        </a>
+                    </td>
                 </td>
             </tr>
             {% empty %}
@@ -61,4 +72,35 @@
     <br><br><br>
 </div>
 
+<script>
+$(document).ready(function () {
+
+    $('#tablaTecnicos').DataTable({
+        pageLength: 10,
+        lengthMenu: [
+            [5, 10, 25, 50, -1],
+            [5, 10, 25, 50, "Todos"]
+        ],
+        responsive: true,
+        language: {
+            processing: "Procesando...",
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            infoEmpty: "Mostrando 0 a 0 de 0 registros",
+            infoFiltered: "(filtrado de _MAX_ registros totales)",
+            loadingRecords: "Cargando...",
+            zeroRecords: "No se encontraron resultados",
+            emptyTable: "No hay datos disponibles",
+            paginate: {
+                first: "Primero",
+                previous: "Anterior",
+                next: "Siguiente",
+                last: "Último"
+            }
+        }
+    });
+
+});
+</script>
 {% endblock %}

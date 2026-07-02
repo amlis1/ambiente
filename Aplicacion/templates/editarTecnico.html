@@ -1,144 +1,329 @@
 {% extends "PlantillaGeneral.html" %}
+{% load static %}
 
 {% block contenido %}
 
-<div class="container mt-5">
+<section class="section-padding" style="background:#f8f9fa; min-height:100vh;">
 
-    <h2 class="mb-4">Editar Técnico</h2>
+    <div class="container">
 
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
 
-        <div class="mb-3">
-            <label>Nombres</label>
-            <input type="text"
-                   name="nombres"
-                   class="form-control"
-                   value="{{ tecnico.nombres }}"
-                   required>
+                <div style="background:white; padding:35px; border-radius:10px;">
+
+                    <h2 style="font-weight:700;">
+                        Editar Técnico
+                    </h2>
+
+                    <p>
+                        Modifique la información del técnico.
+                    </p>
+
+                    <hr>
+
+
+                    <!-- FORMULARIO -->
+                    <form method="POST" enctype="multipart/form-data" id="formTecnico">
+
+                        {% csrf_token %}
+
+                        <!-- NOMBRES -->
+                        <div class="form-group mb-3">
+                            <label>Nombres</label>
+                            <input type="text" name="nombres" id="nombres" class="form-control" value="{{ tecnico.nombres }}">
+                            <span class="error" id="error_nombres"></span>
+                        </div>
+
+
+                        <!-- APELLIDOS -->
+                        <div class="form-group mb-3">
+                            <label>Apellidos</label>
+                            <input type="text" name="apellidos" id="apellidos" class="form-control" value="{{ tecnico.apellidos }}">
+                            <span class="error" id="error_apellidos"></span>
+                        </div>
+
+
+                        <!-- CÉDULA -->
+                        <div class="form-group mb-3">
+                            <label>Cédula</label>
+                            <input type="text" name="cedula" id="cedula" class="form-control" maxlength="10" value="{{ tecnico.cedula }}">
+                            <span class="error" id="error_cedula"></span>
+                        </div>
+
+
+                        <!-- TELÉFONO -->
+                        <div class="form-group mb-3">
+                            <label>Teléfono</label>
+                            <input type="text" name="telefono" id="telefono" class="form-control" maxlength="10" value="{{ tecnico.telefono }}">
+                            <span class="error" id="error_telefono"></span>
+                        </div>
+
+
+                        <!-- CORREO -->
+                        <div class="form-group mb-3">
+                            <label>Correo Electrónico</label>
+                            <input type="email" name="correo" id="correo" class="form-control" value="{{ tecnico.correo }}">
+                            <span class="error" id="error_correo"></span>
+                        </div>
+
+
+                        <!-- DIRECCIÓN -->
+                        <div class="form-group mb-3">
+                            <label>Dirección</label>
+                            <textarea name="direccion" id="direccion" class="form-control" rows="3">{{ tecnico.direccion }}</textarea>
+                            <span class="error" id="error_direccion"></span>
+                        </div>
+
+
+                        <!-- FECHA DE NACIMIENTO -->
+                        <div class="form-group mb-3">
+                            <label>Fecha de Nacimiento</label>
+                            <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" class="form-control" value="{{ tecnico.fecha_nacimiento|date:'Y-m-d' }}">
+                            <span class="error" id="error_fecha_nacimiento"></span>
+                        </div>
+
+
+                        <!-- NIVEL -->
+                        <div class="form-group mb-3">
+                            <label>Nivel</label>
+                            <select name="nivel" id="nivel" class="form-control">
+                                <option value="">Seleccione...</option>
+                                <option value="Junior" {% if tecnico.nivel == "Junior" %}selected{% endif %}>Junior</option>
+                                <option value="Semi Senior" {% if tecnico.nivel == "Semi Senior" %}selected{% endif %}>Semi Senior</option>
+                                <option value="Senior" {% if tecnico.nivel == "Senior" %}selected{% endif %}>Senior</option>
+                            </select>
+                            <span class="error" id="error_nivel"></span>
+                        </div>
+
+
+                        <!-- TECNOLOGÍA -->
+                        <div class="form-group mb-3">
+                            <label>Tecnología</label>
+                            <select name="tecnologia" id="tecnologia" class="form-control">
+                                <option value="">Seleccione...</option>
+                                {% for t in tecnologias %}
+                                    <option value="{{ t.id }}" {% if tecnico.tecnologia.id == t.id %}selected{% endif %}>{{ t.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                            <span class="error" id="error_tecnologia"></span>
+                        </div>
+
+
+                        <!-- FOTOGRAFÍA -->
+                        <div class="form-group mb-4">
+                            <label>Fotografía</label>
+                            
+                            <input type="file" name="foto" id="foto" accept="image/*" style="display: none;">
+
+                            <div id="dropZone" style="border: 2px dashed #ccc; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; background: #fafafa; min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                                
+                                {% if tecnico.foto %}
+                                    <img id="vistaPrevia" src="{{ tecnico.foto.url }}" style="max-width: 100%; max-height: 250px; border-radius: 8px;">
+                                    <div id="mensajeInicial" style="display: none;">
+                                        <p style="font-weight: 500; margin: 0;">Arrastra una imagen aquí o haz clic</p>
+                                        <p style="color: #999; font-size: 13px; margin: 5px 0 0 0;">JPG, JPEG, PNG</p>
+                                    </div>
+                                {% else %}
+                                    <img id="vistaPrevia" style="display: none; max-width: 100%; max-height: 250px; border-radius: 8px;">
+                                    <div id="mensajeInicial">
+                                        <p style="font-weight: 500; margin: 0;">Arrastra una imagen aquí o haz clic</p>
+                                        <p style="color: #999; font-size: 13px; margin: 5px 0 0 0;">JPG, JPEG, PNG</p>
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <span class="error" id="error_foto"></span>
+                        </div>
+
+
+                        <!-- BOTONES -->
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-save"></i> Actualizar Técnico
+                        </button>
+
+                        <a href="/tecnicos/" class="btn btn-secondary">Cancelar</a>
+
+                    </form>
+
+                </div>
+
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label>Apellidos</label>
-            <input type="text"
-                   name="apellidos"
-                   class="form-control"
-                   value="{{ tecnico.apellidos }}"
-                   required>
-        </div>
+    </div>
 
-        <div class="mb-3">
-            <label>Cédula</label>
-            <input type="text"
-                   name="cedula"
-                   class="form-control"
-                   value="{{ tecnico.cedula }}"
-                   required
-                   maxlength="10"
-                   minlength="10"
-                   pattern="[0-9]{10}">
-        </div>
+</section>
 
-        <div class="mb-3">
-            <label>Teléfono</label>
-            <input type="text"
-                   name="telefono"
-                   class="form-control"
-                   value="{{ tecnico.telefono }}"
-                   required
-                   maxlength="10"
-                   minlength="10"
-                   pattern="[0-9]{10}">
-        </div>
 
-        <div class="mb-3">
-            <label>Correo</label>
-            <input type="email"
-                   name="correo"
-                   class="form-control"
-                   value="{{ tecnico.correo }}"
-                   required>
-        </div>
+<style>
+    .error { color: red; font-size: 14px; display: block; margin-top: 5px; }
+    .input-error { border: 2px solid red !important; }
+</style>
 
-        <div class="mb-3">
-            <label>Dirección</label>
-            <textarea name="direccion"
-                      class="form-control"
-                      required>{{ tecnico.direccion }}</textarea>
-        </div>
 
-        <div class="mb-3">
-            <label>Fecha de nacimiento</label>
-            <input type="date"
-                   name="fecha_nacimiento"
-                   class="form-control"
-                   value="{{ tecnico.fecha_nacimiento|date:'Y-m-d' }}"
-                   required>
-        </div>
+<script>
 
-        <div class="mb-3">
-            <label>Nivel</label>
-            <select name="nivel" class="form-control" required>
+// ============ DRAG & DROP SIMPLE ============
+let dropZone = document.getElementById("dropZone");
+let fileInput = document.getElementById("foto");
+let vistaPrevia = document.getElementById("vistaPrevia");
+let mensajeInicial = document.getElementById("mensajeInicial");
+let errorFoto = document.getElementById("error_foto");
 
-                <option value="Junior"
-                    {% if tecnico.nivel == "Junior" %}selected{% endif %}>
-                    Junior
-                </option>
+// Clic para abrir selector
+dropZone.addEventListener("click", function() {
+    fileInput.click();
+});
 
-                <option value="Semi Senior"
-                    {% if tecnico.nivel == "Semi Senior" %}selected{% endif %}>
-                    Semi Senior
-                </option>
+// Seleccionar archivo
+fileInput.addEventListener("change", function() {
+    if (fileInput.files.length > 0) {
+        mostrarImagen(fileInput.files[0]);
+    }
+});
 
-                <option value="Senior"
-                    {% if tecnico.nivel == "Senior" %}selected{% endif %}>
-                    Senior
-                </option>
+// Drag & Drop
+dropZone.addEventListener("dragover", function(e) {
+    e.preventDefault();
+    dropZone.style.borderColor = "#28a745";
+    dropZone.style.background = "#f0fff4";
+});
 
-            </select>
-        </div>
+dropZone.addEventListener("dragleave", function(e) {
+    e.preventDefault();
+    dropZone.style.borderColor = "#ccc";
+    dropZone.style.background = "#fafafa";
+});
 
-        <div class="mb-3">
-            <label>Tecnología</label>
-            <select name="tecnologia" class="form-control" required>
+dropZone.addEventListener("drop", function(e) {
+    e.preventDefault();
+    dropZone.style.borderColor = "#ccc";
+    dropZone.style.background = "#fafafa";
+    
+    let archivo = e.dataTransfer.files[0];
+    if (archivo) {
+        mostrarImagen(archivo);
+    }
+});
 
-                {% for t in tecnologias %}
+function mostrarImagen(archivo) {
+    let extension = archivo.name.split('.').pop().toLowerCase();
+    
+    if (extension !== "jpg" && extension !== "jpeg" && extension !== "png") {
+        errorFoto.textContent = "Solo JPG, JPEG, PNG";
+        return;
+    }
 
-                    <option value="{{ t.id }}"
-                        {% if tecnico.tecnologia.id == t.id %}selected{% endif %}>
-                        {{ t.nombre }}
-                    </option>
+    errorFoto.textContent = "";
 
-                {% endfor %}
+    // Asignar al input
+    let dt = new DataTransfer();
+    dt.items.add(archivo);
+    fileInput.files = dt.files;
 
-            </select>
-        </div>
+    // Mostrar vista previa
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        vistaPrevia.src = e.target.result;
+        vistaPrevia.style.display = "block";
+        mensajeInicial.style.display = "none";
+        dropZone.style.borderColor = "#28a745";
+        dropZone.style.background = "#f0fff4";
+        dropZone.style.padding = "15px";
+    };
+    reader.readAsDataURL(archivo);
+}
 
-        <div class="mb-3">
-            <label>Fotografía actual</label><br>
 
-            {% if tecnico.foto %}
-                <img src="{{ tecnico.foto.url }}" width="120">
-            {% else %}
-                <p>No hay foto</p>
-            {% endif %}
-        </div>
+// ============ VALIDACIÓN ============
+document.getElementById("formTecnico").addEventListener("submit", function(e) {
+    let valido = true;
 
-        <div class="mb-3">
-            <label>Cambiar fotografía</label>
-            <input type="file" name="foto" class="form-control" accept="image/*">
-        </div>
+    document.querySelectorAll(".error").forEach(el => el.textContent = "");
+    document.querySelectorAll("input, select, textarea").forEach(el => el.classList.remove("input-error"));
 
-        <button type="submit" class="btn btn-primary">
-            Actualizar Técnico
-        </button>
+    if (document.getElementById("nombres").value.trim() === "") {
+        document.getElementById("error_nombres").textContent = "Ingrese los nombres";
+        document.getElementById("nombres").classList.add("input-error");
+        valido = false;
+    }
 
-        <a href="/tecnicos/" class="btn btn-secondary">
-            Cancelar
-        </a>
+    if (document.getElementById("apellidos").value.trim() === "") {
+        document.getElementById("error_apellidos").textContent = "Ingrese los apellidos";
+        document.getElementById("apellidos").classList.add("input-error");
+        valido = false;
+    }
 
-    </form>
+    let cedula = document.getElementById("cedula");
+    if (cedula.value.trim() === "") {
+        document.getElementById("error_cedula").textContent = "Ingrese la cédula";
+        cedula.classList.add("input-error");
+        valido = false;
+    } else if (cedula.value.trim().length !== 10) {
+        document.getElementById("error_cedula").textContent = "Debe tener 10 dígitos";
+        cedula.classList.add("input-error");
+        valido = false;
+    }
 
-</div>
+    let telefono = document.getElementById("telefono");
+    if (telefono.value.trim() === "") {
+        document.getElementById("error_telefono").textContent = "Ingrese el teléfono";
+        telefono.classList.add("input-error");
+        valido = false;
+    } else if (telefono.value.trim().length !== 10) {
+        document.getElementById("error_telefono").textContent = "Debe tener 10 dígitos";
+        telefono.classList.add("input-error");
+        valido = false;
+    }
+
+    if (document.getElementById("correo").value.trim() === "") {
+        document.getElementById("error_correo").textContent = "Ingrese el correo";
+        document.getElementById("correo").classList.add("input-error");
+        valido = false;
+    }
+
+    if (document.getElementById("direccion").value.trim() === "") {
+        document.getElementById("error_direccion").textContent = "Ingrese la dirección";
+        document.getElementById("direccion").classList.add("input-error");
+        valido = false;
+    }
+
+    if (document.getElementById("fecha_nacimiento").value === "") {
+        document.getElementById("error_fecha_nacimiento").textContent = "Seleccione la fecha";
+        document.getElementById("fecha_nacimiento").classList.add("input-error");
+        valido = false;
+    }
+
+    if (document.getElementById("nivel").value === "") {
+        document.getElementById("error_nivel").textContent = "Seleccione un nivel";
+        document.getElementById("nivel").classList.add("input-error");
+        valido = false;
+    }
+
+    if (document.getElementById("tecnologia").value === "") {
+        document.getElementById("error_tecnologia").textContent = "Seleccione una tecnología";
+        document.getElementById("tecnologia").classList.add("input-error");
+        valido = false;
+    }
+
+    if (!valido) {
+        e.preventDefault();
+    }
+});
+
+</script>
+
+
+{% if messages %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+{% for message in messages %}
+    Swal.fire({ icon: 'success', title: 'Éxito', text: "{{ message }}" });
+{% endfor %}
+</script>
+{% endif %}
+
 
 {% endblock %}
